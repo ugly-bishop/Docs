@@ -1,19 +1,22 @@
 ---
 title: "Webhook Event Catalog"
 sidebarTitle: "Event Catalog"
-description: "Explore the schema and payload structure for all events dispatched by Tabs."
+description: "Exact JSON envelope and payload schemas for all webhook events dispatched by Tabs in live and sandbox environments."
 ---
 
-Every webhook dispatched by Tabs contains standard envelope fields alongside event-specific details in the `data` object:
+Every webhook dispatched by Tabs uses the same top-level envelope, signed via `Tabs-Signature`:
 
 ```json
 {
-  "id": "evt_9a4f2b1c-38d7-4e6a-b51f-29d0e14a8b7c",
+  "id": "evt_9a4f2b1c38d74e6ab51f29d0",
   "type": "deposit.credited",
-  "createdAt": "2026-09-21T02:30:15.120Z",
+  "createdAt": "2026-11-30T10:15:00.000Z",
+  "environment": "live",
   "data": { ... }
 }
 ```
+
+Check `environment` (`"live"` or `"test"`) in your webhook receiver so sandbox events never trigger production fulfillment.
 
 ---
 
@@ -21,11 +24,12 @@ Every webhook dispatched by Tabs contains standard envelope fields alongside eve
 
 | Event Name | Trigger Description |
 | --- | --- |
-| `deposit.credited` | Incoming fiat NIP transfer or crypto deposit has settled in your wallet |
-| `payout.initiated` | Outbound bank transfer or wire has been dispatched to banking switches |
-| `payout.completed` | Payout confirmed successful by the destination bank |
-| `payout.failed` | Payout failed or rejected by destination switch; funds auto-refunded |
-| `endpoint.ping` | Connectivity test dispatched on demand from the merchant portal |
+| `deposit.credited` | Incoming fiat virtual account transfer (or simulated sandbox collection) settled in your wallet |
+| `payout.initiated` | Outbound bank transfer or international payout created and debited from your wallet |
+| `payout.completed` | Payout settled at the destination bank |
+| `payout.failed` | Payout failed or rejected; debited funds automatically refunded to your wallet |
+| `payout.reversed` | Settled payout reversed post-settlement; funds refunded to your wallet |
+| `endpoint.ping` | Connectivity test dispatched on demand from **Developers > Webhooks** |
 
 ---
 
@@ -33,21 +37,27 @@ Every webhook dispatched by Tabs contains standard envelope fields alongside eve
 
 ### `deposit.credited`
 
-Triggered when inbound funds settle into an account or crypto deposit address.
+Dispatched when inbound fiat funds settle into a virtual account or when simulated via `POST /v1/sandbox/collections/simulate`.
 
 ```json
 {
-  "id": "evt_1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+  "id": "evt_1a2b3c4d5e6f7a8b9c0d1e2f",
   "type": "deposit.credited",
-  "createdAt": "2026-09-21T02:30:15.120Z",
+  "createdAt": "2026-11-30T10:15:00.000Z",
+  "environment": "test",
   "data": {
-    "depositId": "dep_8f7e6d5c-4b3a-2109-8765-43210fedcba9",
-    "currency": "NGN",
+    "reference": "SBX-COL-1732964000000-A1B2C3",
     "amount": "150000.00",
-    "channel": "VIRTUAL_ACCOUNT",
-    "senderName": "OLUMIDE JOHNSON",
-    "reference": "NIP-DEP-99481029",
-    "creditedAt": "2026-09-21T02:30:14.980Z"
+    "amountMinor": "15000000",
+    "currency": "NGN",
+    "type": "FIAT",
+    "transactionId": "3f1b7e8a-9c2d-4e5f-8a1b-2c3d4e5f6a7b",
+    "completedAt": "2026-11-30T10:15:00.000Z",
+    "sender": {
+      "name": "OLUMIDE JOHNSON",
+      "bank": "Guaranty Trust Bank",
+      "account": "0123456789"
+    }
   }
 }
 ```
@@ -56,21 +66,23 @@ Triggered when inbound funds settle into an account or crypto deposit address.
 
 ### `payout.initiated`
 
-Triggered when a transfer request is queued and submitted to clearing networks.
+Dispatched when `POST /v1/payouts` debits your wallet and submits the transfer for clearing. `amountMinor` is an integer string in minor currency units (for example, `"2500000"` = `25,000.00 NGN`).
 
 ```json
 {
-  "id": "evt_2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+  "id": "evt_2b3c4d5e6f7a8b9c0d1e2f3a",
   "type": "payout.initiated",
-  "createdAt": "2026-09-21T02:35:00.000Z",
+  "createdAt": "2026-11-30T10:20:00.000Z",
+  "environment": "test",
   "data": {
-    "payoutId": "payout_8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
-    "reference": "TABS_PO_1726884000123",
-    "amount": 25000,
+    "payoutId": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+    "transactionId": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+    "reference": "SBX-PO-AB12CD34",
     "currency": "NGN",
-    "recipientName": "ADEWALE ADELEKE",
-    "bankCode": "058",
-    "accountNumber": "0123456789"
+    "amountMinor": "2500000",
+    "status": "PROCESSING",
+    "recipient": "ADEWALE ADELEKE",
+    "createdAt": "2026-11-30T10:20:00.000Z"
   }
 }
 ```
@@ -79,22 +91,22 @@ Triggered when a transfer request is queued and submitted to clearing networks.
 
 ### `payout.completed`
 
-Triggered when the destination financial institution confirms final credit to the beneficiary.
+Dispatched when the destination rail confirms final settlement (or when triggered via magic account `0000000001` or `POST /v1/sandbox/payouts/{id}/settle`).
 
 ```json
 {
-  "id": "evt_3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+  "id": "evt_3c4d5e6f7a8b9c0d1e2f3a4b",
   "type": "payout.completed",
-  "createdAt": "2026-09-21T02:35:12.450Z",
+  "createdAt": "2026-11-30T10:20:12.450Z",
+  "environment": "test",
   "data": {
-    "payoutId": "payout_8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
-    "reference": "TABS_PO_1726884000123",
-    "amount": 25000,
+    "payoutId": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+    "transactionId": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+    "reference": "SBX-PO-AB12CD34",
     "currency": "NGN",
-    "fee": 50,
-    "recipientName": "ADEWALE ADELEKE",
-    "sessionId": "999058260921023512349182374921",
-    "completedAt": "2026-09-21T02:35:12.400Z"
+    "amountMinor": "2500000",
+    "status": "SUCCESS",
+    "completedAt": "2026-11-30T10:20:12.400Z"
   }
 }
 ```
@@ -103,20 +115,46 @@ Triggered when the destination financial institution confirms final credit to th
 
 ### `payout.failed`
 
-Triggered if a transfer is rejected by the beneficiary switch (e.g. invalid account, beneficiary bank offline). Any debited amount is immediately refunded to your merchant wallet balance.
+Dispatched when a transfer is rejected by the destination bank (or triggered via magic account `0000000002` or `POST /v1/sandbox/payouts/{id}/fail`). Debited funds are automatically credited back to your wallet via a balanced ledger entry.
 
 ```json
 {
-  "id": "evt_4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
+  "id": "evt_4d5e6f7a8b9c0d1e2f3a4b5c",
   "type": "payout.failed",
-  "createdAt": "2026-09-21T02:35:45.890Z",
+  "createdAt": "2026-11-30T10:20:45.890Z",
+  "environment": "test",
   "data": {
-    "payoutId": "payout_8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
-    "reference": "TABS_PO_1726884000123",
-    "amount": 25000,
+    "payoutId": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+    "transactionId": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+    "reference": "SBX-PO-AB12CD34",
     "currency": "NGN",
-    "failureReason": "Destination switch timed out or account restricted",
-    "refunded": true
+    "amountMinor": "2500000",
+    "status": "FAILED",
+    "reason": "Simulated destination bank rejection (sandbox failure trigger)"
+  }
+}
+```
+
+---
+
+### `payout.reversed`
+
+Dispatched when a settled payout is reversed post-settlement (or simulated via `POST /v1/sandbox/payouts/{id}/reverse`). Debited funds are credited back to your source wallet.
+
+```json
+{
+  "id": "evt_5e6f7a8b9c0d1e2f3a4b5c6d",
+  "type": "payout.reversed",
+  "createdAt": "2026-11-30T10:25:00.000Z",
+  "environment": "test",
+  "data": {
+    "payoutId": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+    "transactionId": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+    "reference": "SBX-PO-AB12CD34",
+    "currency": "NGN",
+    "amountMinor": "2500000",
+    "status": "REVERSED",
+    "reason": "Simulated post-settlement bank reversal"
   }
 }
 ```
@@ -125,16 +163,18 @@ Triggered if a transfer is rejected by the beneficiary switch (e.g. invalid acco
 
 ### `endpoint.ping`
 
-Triggered when you click **Send Test Ping** from the merchant portal.
+Dispatched when you click **Send test** next to an endpoint in **Developers > Webhooks**.
 
 ```json
 {
-  "id": "evt_5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
+  "id": "evt_ping_3f9a7b1c8e2d4b5a",
   "type": "endpoint.ping",
-  "createdAt": "2026-09-21T02:40:00.000Z",
+  "createdAt": "2026-11-30T10:30:00.000Z",
+  "environment": "test",
   "data": {
-    "message": "This is a test ping from Tabs Global to verify webhook delivery.",
-    "endpointId": "ep_3f9a7b1c-8e2d-4b5a-9c6d-1e0f2a3b4c5d"
+    "message": "This is a test webhook event from Tabs Global.",
+    "endpointId": "3f9a7b1c-8e2d-4b5a-9c6d-1e0f2a3b4c5d",
+    "timestamp": 1732962600000
   }
 }
 ```

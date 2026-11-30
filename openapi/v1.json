@@ -1,0 +1,3553 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/wallets": {
+      "get": {
+        "description": "Returns ledger-backed balances across all active currency wallets for the authenticated merchant. Reads isolated sandbox wallets when using a test key (`sk_test_...`).",
+        "operationId": "listWallets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of wallet balances in integer minor units",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WalletBalanceDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List all wallets",
+        "tags": [
+          "Wallets"
+        ]
+      }
+    },
+    "/v1/wallets/virtual-account": {
+      "get": {
+        "description": "Returns the merchant assigned virtual bank account details for receiving fiat deposits in the requested currency (defaults to `NGN`). Supports `NGN`, `USD`, `EUR`, and `GBP`.",
+        "operationId": "getVirtualAccount",
+        "parameters": [
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "description": "Fiat currency code (defaults to NGN)",
+            "schema": {
+              "enum": [
+                "NGN",
+                "USD",
+                "EUR",
+                "GBP"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Virtual account details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualAccountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get dedicated virtual bank account",
+        "tags": [
+          "Wallets"
+        ]
+      }
+    },
+    "/v1/wallets/crypto-address": {
+      "post": {
+        "deprecated": true,
+        "description": "DEPRECATED: This endpoint is no longer supported. Requests to generate crypto deposit addresses via this endpoint always return HTTP 410 Gone.",
+        "operationId": "createCryptoAddressDeprecated",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateCryptoAddressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "410": {
+            "description": "Endpoint is deprecated and no longer supported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Generate crypto deposit address (Deprecated)",
+        "tags": [
+          "Wallets"
+        ]
+      }
+    },
+    "/v1/wallets/{currency}": {
+      "get": {
+        "description": "Retrieves the ledger-backed balance for a single currency (e.g. `NGN`, `USD`, `EUR`, `GBP`).",
+        "operationId": "getWalletBalance",
+        "parameters": [
+          {
+            "name": "currency",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "NGN",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Currency wallet balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletBalanceDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get balance for specific currency",
+        "tags": [
+          "Wallets"
+        ]
+      }
+    },
+    "/v1/collections/accounts": {
+      "get": {
+        "description": "Returns all active dedicated fiat virtual bank accounts (NGN, USD, EUR, GBP) assigned to the authenticated merchant for receiving inbound transfers. Uses isolated sandbox virtual accounts when authenticated with a test key (`sk_test_...`).",
+        "operationId": "listCollectionAccounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of assigned fiat virtual collection accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VirtualAccountDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing collections:read scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List fiat collection accounts",
+        "tags": [
+          "Collections"
+        ]
+      },
+      "post": {
+        "description": "Provisions (or returns an existing) dedicated fiat virtual bank account for receiving inbound transfers in `NGN`, `USD`, `EUR`, or `GBP`. In sandbox (`sk_test_...`), test accounts for any supported currency are provisioned instantly without external KYB dependencies.",
+        "operationId": "provisionCollectionAccount",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionCollectionAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Provisioned or existing virtual collection account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualAccountDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported currency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing scope or merchant not enabled for international accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Additional KYB/ToS onboarding required for live USD/EUR/GBP accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Provision a fiat collection account",
+        "tags": [
+          "Collections"
+        ]
+      }
+    },
+    "/v1/collections": {
+      "get": {
+        "description": "Returns a paginated list of settled and pending inbound fiat deposits credited to your merchant wallets. Filter by currency, status, or reference.",
+        "operationId": "listCollections",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "NGN",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "SUCCESS",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reference",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "SBX-COL-",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of inbound collections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCollectionsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List inbound collections",
+        "tags": [
+          "Collections"
+        ]
+      }
+    },
+    "/v1/collections/{idOrReference}": {
+      "get": {
+        "description": "Retrieves full metadata, sender bank details, and settlement timestamp for a single inbound collection by ID or reference.",
+        "operationId": "getCollection",
+        "parameters": [
+          {
+            "name": "idOrReference",
+            "required": true,
+            "in": "path",
+            "description": "Collection transaction UUID or external reference",
+            "schema": {
+              "example": "3f1b7e8a-9c2d-4e5f-8a1b-2c3d4e5f6a7b",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collection details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Collection not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get collection details",
+        "tags": [
+          "Collections"
+        ]
+      }
+    },
+    "/v1/payouts/banks": {
+      "get": {
+        "description": "Returns all verified commercial and microfinance banks available for instant NIP payouts.",
+        "operationId": "listPayoutBanks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of banks with CBN/NIP codes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BankItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List supported banks",
+        "tags": [
+          "Payouts"
+        ]
+      }
+    },
+    "/v1/payouts/name-enquiry": {
+      "post": {
+        "description": "Performs instant name enquiry against the destination banking switch to verify the account holder before executing a payout. In sandbox (`sk_test_...`), resolves deterministic test names including magic trigger accounts (`0000000001`, `0000000002`, `0000000003`, `0000000000`).",
+        "operationId": "nameEnquiry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1NameEnquiryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account resolved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameEnquiryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid bankCode or 10-digit NUBAN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account could not be resolved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (30 req/min)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Resolve bank account name",
+        "tags": [
+          "Payouts"
+        ]
+      }
+    },
+    "/v1/payouts": {
+      "post": {
+        "description": "Executes a domestic or international fiat payout. Supports idempotency via the `Idempotency-Key` header. In sandbox (`sk_test_...`), debits your isolated test wallet, dispatches `payout.initiated` to test webhooks, and honors magic test account numbers (`0000000001` instant settle, `0000000002` auto-fail and refund, `0000000003` stay processing).",
+        "operationId": "createPayout",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique UUID to prevent duplicate payouts across network retries. Scoped separately per environment (live vs test).",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreatePayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payout initiated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payload or insufficient wallet balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing payouts:write scope or live merchant pending KYC approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request currently in-flight with this idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency key reused with different request payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Initiate a payout",
+        "tags": [
+          "Payouts"
+        ]
+      },
+      "get": {
+        "description": "Returns historical payouts executed by this merchant account with statuses, amounts, and settlement references.",
+        "operationId": "listPayouts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of payouts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutDetailDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List payouts",
+        "tags": [
+          "Payouts"
+        ]
+      }
+    },
+    "/v1/payouts/{id}": {
+      "get": {
+        "description": "Retrieves the real-time processing status, transaction receipt reference, and settlement metadata for a single payout.",
+        "operationId": "getPayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Payout ID, transaction ID, or reference",
+            "schema": {
+              "example": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payout detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get payout details",
+        "tags": [
+          "Payouts"
+        ]
+      }
+    },
+    "/v1/fx/rates": {
+      "get": {
+        "description": "Returns competitive foreign exchange market rates with merchant markups across supported currency pairs against NGN.",
+        "operationId": "getFxRates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current FX buy and sell rates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxRatesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get live FX rates",
+        "tags": [
+          "Foreign Exchange (FX)"
+        ]
+      }
+    },
+    "/v1/fx/quotes": {
+      "post": {
+        "description": "Locks in an exchange rate for purchasing a specified foreign currency amount (`USD`, `GBP`, `EUR`) using your `NGN` wallet. Pass the returned `quoteId` to `POST /v1/payouts` before `expiresAt`.",
+        "operationId": "createFxQuote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Locked FX quote created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxQuoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Request a guaranteed FX quote (NGN to Foreign)",
+        "tags": [
+          "Foreign Exchange (FX)"
+        ]
+      }
+    },
+    "/v1/fx/quotes/forward": {
+      "post": {
+        "description": "Specifies the exact foreign wallet amount to debit (`USD`, `GBP`, or `EUR`) and locks the resulting NGN payout amount.",
+        "operationId": "createForwardFxQuote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateForwardQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Forward FX quote created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxQuoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Request a forward FX quote (Foreign to NGN by debit amount)",
+        "tags": [
+          "Foreign Exchange (FX)"
+        ]
+      }
+    },
+    "/v1/fx/quotes/inverse": {
+      "post": {
+        "description": "Specifies the exact destination NGN amount to deliver and locks the required source foreign wallet debit.",
+        "operationId": "createInverseFxQuote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateInverseQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Inverse FX quote created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FxQuoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Request an inverse FX quote (Foreign to NGN by target NGN)",
+        "tags": [
+          "Foreign Exchange (FX)"
+        ]
+      }
+    },
+    "/v1/beneficiaries/requirements": {
+      "get": {
+        "description": "Returns the schema and required recipient fields for all supported payout corridors (NGN NIP, USD Wire/ACH/SWIFT, GBP Faster Payments/SWIFT, EUR SEPA).",
+        "operationId": "getBeneficiaryRequirements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Corridor field requirements map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get corridor beneficiary requirements",
+        "tags": [
+          "Beneficiaries"
+        ]
+      }
+    },
+    "/v1/beneficiaries": {
+      "get": {
+        "description": "Retrieves all payout beneficiaries saved by this merchant account (isolated per live/test environment).",
+        "operationId": "listBeneficiaries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of saved beneficiaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BeneficiaryResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List saved beneficiaries",
+        "tags": [
+          "Beneficiaries"
+        ]
+      },
+      "post": {
+        "description": "Validates corridor-specific bank rules (NUBAN, ABA routing checksum, IBAN Mod-97, SWIFT BIC, UK sort code) and saves the beneficiary for future payouts.",
+        "operationId": "createBeneficiary",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateBeneficiaryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Beneficiary validated and saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeneficiaryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corridor validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Save a new beneficiary",
+        "tags": [
+          "Beneficiaries"
+        ]
+      }
+    },
+    "/v1/beneficiaries/{id}": {
+      "delete": {
+        "description": "Removes a saved beneficiary from the merchant profile.",
+        "operationId": "deleteBeneficiary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Beneficiary UUID",
+            "schema": {
+              "example": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Beneficiary removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessageDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Delete a beneficiary",
+        "tags": [
+          "Beneficiaries"
+        ]
+      }
+    },
+    "/v1/transactions": {
+      "get": {
+        "description": "Returns a paginated list of financial ledger transactions (collections/funding, payouts, FX conversions) for the merchant, isolated by live or test environment.",
+        "operationId": "listTransactions",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "FUNDING",
+                "PAYOUT",
+                "ORDER",
+                "FX"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "NGN",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "SUCCESS",
+                "FAILED",
+                "REVERSED"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated transactions list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTransactionsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List transactions",
+        "tags": [
+          "Transactions"
+        ]
+      }
+    },
+    "/v1/transactions/{idOrReference}": {
+      "get": {
+        "description": "Retrieves complete transaction details, receipt metadata, and status by transaction ID or reference.",
+        "operationId": "getTransaction",
+        "parameters": [
+          {
+            "name": "idOrReference",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionItemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get transaction details",
+        "tags": [
+          "Transactions"
+        ]
+      }
+    },
+    "/v1/sandbox/faucet": {
+      "post": {
+        "description": "Credits fake test funds into an isolated sandbox wallet (`NGN`, `USD`, `EUR`, or `GBP`) using double-entry ledger accounting so you can immediately test payouts and FX swaps. Requires a test API key (`sk_test_...`).",
+        "operationId": "sandboxFaucet",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxFaucetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sandbox wallet credited successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxFaucetResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid currency or amount",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Live API keys cannot call sandbox simulation endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Fund a sandbox wallet (Faucet)",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    },
+    "/v1/sandbox/collections/simulate": {
+      "post": {
+        "description": "Simulates an external customer sending a fiat transfer into your sandbox virtual collection account (`NGN`, `USD`, `EUR`, or `GBP`). Atomically credits your sandbox wallet, records a `FUNDING` transaction, and dispatches a signed `deposit.credited` webhook to your active `test` webhook endpoints.",
+        "operationId": "simulateSandboxCollection",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateCollectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Inbound collection simulated and wallet credited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateCollectionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid amount or currency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Live API keys cannot call sandbox simulation endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Simulate an inbound fiat collection",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    },
+    "/v1/sandbox/payouts/{id}/settle": {
+      "post": {
+        "description": "Transitions a `PROCESSING` sandbox payout to `SUCCESS`, posts clearing ledger entries, and dispatches a signed `payout.completed` webhook to your active `test` webhook endpoints.",
+        "operationId": "settleSandboxPayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Sandbox payout ID, transaction ID, or payout reference (e.g. SBX-PO-...)",
+            "schema": {
+              "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sandbox payout settled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid state transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sandbox payout not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Simulate payout settlement (SUCCESS)",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    },
+    "/v1/sandbox/payouts/{id}/fail": {
+      "post": {
+        "description": "Transitions a `PROCESSING` sandbox payout to `FAILED`, posts a balanced double-entry refund back to the source sandbox wallet, and dispatches a signed `payout.failed` webhook to your active `test` webhook endpoints.",
+        "operationId": "failSandboxPayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Sandbox payout ID, transaction ID, or payout reference",
+            "schema": {
+              "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxPayoutActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sandbox payout marked failed and refunded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid state transition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Simulate payout failure and refund (FAILED)",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    },
+    "/v1/sandbox/payouts/{id}/reverse": {
+      "post": {
+        "description": "Transitions a settled (`SUCCESS`) sandbox payout to `REVERSED`, posts a balanced double-entry refund back to the source sandbox wallet, and dispatches a signed `payout.reversed` webhook to your active `test` webhook endpoints.",
+        "operationId": "reverseSandboxPayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Sandbox payout ID, transaction ID, or payout reference",
+            "schema": {
+              "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxPayoutActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sandbox payout reversed and refunded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Only settled payouts can be reversed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Simulate post-settlement payout reversal (REVERSED)",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    },
+    "/v1/sandbox/reset": {
+      "post": {
+        "description": "Deletes all sandbox wallets, virtual accounts, ledger entries, transactions, payouts, FX quotes, and beneficiaries for the authenticated merchant and re-initializes fresh zero-balance NGN and USD test wallets. Never affects live data.",
+        "operationId": "resetSandbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sandbox state cleared and re-initialized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxResetResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "XApiKeyAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Reset sandbox environment",
+        "tags": [
+          "Sandbox Simulation"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Tabs Global Developer API",
+    "description": "Bank-grade developer APIs for Tabs Global merchants. Automate multi-currency fiat collections, dedicated virtual accounts, domestic and international payouts, FX quotes, saved beneficiaries, ledger transactions, and HMAC-signed webhooks.\n\n### Environments (Live vs Sandbox)\nYour API key prefix determines the execution environment automatically on the same `/v1/*` endpoints:\n- **Sandbox (`sk_test_...`)**: Routes to isolated sandbox wallets, virtual accounts, ledger entries, payouts, and `test` webhook endpoints. Works immediately before KYC approval with zero real-money risk.\n- **Live (`sk_live_...`)**: Executes production money movement on approved merchant accounts.\n\n### Authentication\nPass your secret API key as a Bearer token in `Authorization` or in the `X-API-Key` header:\n```http\nAuthorization: Bearer sk_test_your_secret_key\n# or\nX-API-Key: sk_test_your_secret_key\n```\n\n### Idempotency\nFor financial mutation endpoints (such as `POST /v1/payouts`), supply a unique `Idempotency-Key` UUID header. Retries with the same key and payload replay the original response safely (`Idempotent-Replayed: true`). Keys are isolated per environment (`live` vs `test`).\n\n### Sandbox Magic Test Accounts\nWhen calling `POST /v1/payouts` or `POST /v1/payouts/name-enquiry` with a `sk_test_...` key:\n- `0000000001` (or recipient name containing `SETTLE`): Instant `SUCCESS` + dispatches `payout.completed` webhook.\n- `0000000002` (or recipient name containing `FAIL`): Instant `FAILED` + balanced wallet refund + dispatches `payout.failed` webhook.\n- `0000000003` (or normal account): Remains `PROCESSING` until transitioned via `/v1/sandbox/payouts/:id/{settle|fail}`.\n- `0000000000`: Name enquiry returns `404 Not Found`.\n\n### Webhooks & Signature Verification\nEvery webhook carries a `Tabs-Signature: t=<unix_ts>,v1=<hmac_sha256>` header computed over `${t}.${rawBody}` using your endpoint signing secret (`whsec_...`).",
+    "version": "1.1.0",
+    "contact": {
+      "name": "Tabs Global Developer Support",
+      "url": "https://docs.tabsglobal.co",
+      "email": "support@tabsglobal.co"
+    }
+  },
+  "tags": [
+    {
+      "name": "Wallets",
+      "description": "Query multi-currency ledger balances and assigned virtual accounts."
+    },
+    {
+      "name": "Collections",
+      "description": "Provision dedicated fiat virtual accounts (NGN, USD, EUR, GBP) and query inbound collections."
+    },
+    {
+      "name": "Payouts",
+      "description": "List banks, verify NUBAN recipients via name enquiry, initiate idempotent payouts, and check settlement status."
+    },
+    {
+      "name": "Foreign Exchange (FX)",
+      "description": "Fetch live FX buy/sell rates and lock guaranteed, forward, or inverse FX quotes."
+    },
+    {
+      "name": "Beneficiaries",
+      "description": "Discover corridor validation requirements and manage saved payout recipients."
+    },
+    {
+      "name": "Transactions",
+      "description": "Query paginated ledger transaction history and transaction receipts."
+    },
+    {
+      "name": "Sandbox Simulation",
+      "description": "Test-key-only (`sk_test_...`) endpoints for crediting test wallets, simulating inbound fiat collections, driving payout lifecycle transitions, and resetting sandbox state."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.tabsglobal.co",
+      "description": "Production & Sandbox API"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "scheme": "bearer",
+        "bearerFormat": "API Key (sk_live_... or sk_test_...)",
+        "type": "http",
+        "description": "Merchant secret API key (`sk_test_...` for Sandbox, `sk_live_...` for Live)"
+      },
+      "XApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Alternative header for passing your merchant secret API key (`sk_test_...` or `sk_live_...`)"
+      }
+    },
+    "schemas": {
+      "WalletBalanceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+            "description": "Unique wallet identifier"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN",
+            "description": "ISO 4217 currency code"
+          },
+          "balanceMinor": {
+            "type": "string",
+            "example": "45000000",
+            "description": "Ledger-backed wallet balance in integer minor units (e.g. kobo for NGN, cents for USD/EUR/GBP)"
+          }
+        },
+        "required": [
+          "currency",
+          "balanceMinor"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400,
+            "description": "HTTP status code"
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed or insufficient balance",
+            "description": "Human-readable error explanation"
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request",
+            "description": "HTTP error label"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "VirtualAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "c4f9b012-7e3a-4c91-a210-4b9b22170001"
+          },
+          "walletId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "description": "Settlement currency of the virtual account"
+          },
+          "provider": {
+            "type": "string",
+            "example": "embedly"
+          },
+          "accountNumber": {
+            "type": "object",
+            "example": "9948102941",
+            "nullable": true,
+            "description": "10-digit NUBAN (NGN), US account number (USD), or UK account number (GBP)"
+          },
+          "routingNumber": {
+            "type": "object",
+            "example": "021000021",
+            "nullable": true,
+            "description": "9-digit ABA routing number (USD ACH / Wire)"
+          },
+          "sortCode": {
+            "type": "object",
+            "example": "040004",
+            "nullable": true,
+            "description": "6-digit UK sort code (GBP Faster Payments)"
+          },
+          "iban": {
+            "type": "object",
+            "example": "DE89370400440532013000",
+            "nullable": true,
+            "description": "International Bank Account Number (EUR SEPA)"
+          },
+          "bic": {
+            "type": "object",
+            "example": "TABSDEMMXXX",
+            "nullable": true,
+            "description": "SWIFT/BIC bank identifier (EUR SEPA)"
+          },
+          "bankCode": {
+            "type": "object",
+            "example": "035",
+            "nullable": true,
+            "description": "3-digit CBN bank code (NGN)"
+          },
+          "bankName": {
+            "type": "string",
+            "example": "Wema Bank",
+            "description": "Partner financial institution holding the virtual account"
+          },
+          "bankAddress": {
+            "type": "object",
+            "example": "270 Park Ave, New York, NY 10017, USA",
+            "nullable": true
+          },
+          "accountName": {
+            "type": "object",
+            "example": "TABS / ACME VENTURES",
+            "nullable": true,
+            "description": "Assigned account beneficiary name"
+          },
+          "paymentRails": {
+            "example": [
+              "NIP"
+            ],
+            "nullable": true,
+            "description": "Supported inbound clearing rails (e.g. NIP, ACH, WIRE, SEPA, FPS)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "example": "activated",
+            "description": "Current status of the virtual account"
+          },
+          "depositInstructions": {
+            "type": "object",
+            "nullable": true,
+            "description": "Rail-specific deposit instructions"
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "currency",
+          "bankName",
+          "status"
+        ]
+      },
+      "GenerateCryptoAddressDto": {
+        "type": "object",
+        "properties": {
+          "network": {
+            "type": "string",
+            "enum": [
+              "TRON",
+              "ETH",
+              "SOL",
+              "POLYGON",
+              "BASE",
+              "ARBITRUM"
+            ],
+            "example": "TRON",
+            "description": "Blockchain network (deprecated endpoint)"
+          },
+          "asset": {
+            "type": "string",
+            "example": "USDT",
+            "description": "Stablecoin asset (deprecated endpoint)"
+          }
+        },
+        "required": [
+          "network"
+        ]
+      },
+      "ProvisionCollectionAccountDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "example": "NGN",
+            "default": "NGN",
+            "description": "Fiat currency for the dedicated virtual collection account (NGN, USD, EUR, or GBP)"
+          }
+        },
+        "required": [
+          "currency"
+        ]
+      },
+      "CollectionItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "3f1b7e8a-9c2d-4e5f-8a1b-2c3d4e5f6a7b",
+            "description": "Unique transaction ID of the collection"
+          },
+          "reference": {
+            "type": "object",
+            "example": "NIP-DEP-99481029",
+            "nullable": true,
+            "description": "Clearing rail or external deposit reference"
+          },
+          "type": {
+            "type": "string",
+            "example": "FUNDING",
+            "description": "Ledger transaction type"
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED",
+              "REVERSED"
+            ],
+            "description": "Settlement status of the collection"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN",
+            "description": "Credited currency code"
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "15000000",
+            "description": "Credited amount in integer minor units (e.g. 15000000 = 150,000.00 NGN)"
+          },
+          "ngnAmountMinor": {
+            "type": "object",
+            "example": "15000000",
+            "nullable": true,
+            "description": "NGN equivalent amount in kobo when applicable"
+          },
+          "senderName": {
+            "type": "object",
+            "example": "OLUMIDE JOHNSON",
+            "nullable": true,
+            "description": "Payer account name reported by the originating bank"
+          },
+          "senderBank": {
+            "type": "object",
+            "example": "Guaranty Trust Bank",
+            "nullable": true,
+            "description": "Originating bank name"
+          },
+          "senderAccount": {
+            "type": "object",
+            "example": "0123456789",
+            "nullable": true,
+            "description": "Originating bank account number"
+          },
+          "receiverAccount": {
+            "type": "object",
+            "example": "Wema Bank | 9948102941",
+            "nullable": true,
+            "description": "Destination virtual account that received the funds"
+          },
+          "rail": {
+            "type": "object",
+            "example": "NIP Virtual Account",
+            "nullable": true,
+            "description": "Inbound clearing rail"
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true,
+            "description": "Additional collection metadata"
+          },
+          "completedAt": {
+            "type": "object",
+            "example": "2026-11-30T10:15:00.000Z",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:15:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "currency",
+          "amountMinor",
+          "createdAt"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1,
+            "description": "Current page number (1-indexed)"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "description": "Items returned per page"
+          },
+          "total": {
+            "type": "number",
+            "example": 42,
+            "description": "Total matching records"
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 3,
+            "description": "Total available pages"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "PaginatedCollectionsDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionItemDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
+      "BankItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Guaranty Trust Bank"
+          },
+          "code": {
+            "type": "string",
+            "example": "058",
+            "description": "CBN / NIP bank code"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ]
+      },
+      "V1NameEnquiryDto": {
+        "type": "object",
+        "properties": {
+          "bankCode": {
+            "type": "string",
+            "example": "058",
+            "description": "3 to 6 digit Nigerian bank code (e.g. 058 for GTBank, 044 for Access Bank)"
+          },
+          "accountNumber": {
+            "type": "string",
+            "example": "0123456789",
+            "description": "10-digit NUBAN account number. In sandbox, 0000000001 resolves to SANDBOX INSTANT SETTLE, 0000000002 to SANDBOX FAILURE ACCOUNT, 0000000003 to SANDBOX PENDING REVIEW, and 0000000000 returns 404."
+          }
+        },
+        "required": [
+          "bankCode",
+          "accountNumber"
+        ]
+      },
+      "NameEnquiryResponseDto": {
+        "type": "object",
+        "properties": {
+          "accountNumber": {
+            "type": "string",
+            "example": "0123456789"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "ADEWALE ADELEKE"
+          },
+          "bankCode": {
+            "type": "string",
+            "example": "058"
+          },
+          "bankName": {
+            "type": "string",
+            "example": "Guaranty Trust Bank"
+          }
+        },
+        "required": [
+          "accountNumber",
+          "accountName",
+          "bankCode"
+        ]
+      },
+      "V1CreatePayoutDto": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "example": "b1e2d3c4-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "description": "Optional locked FX quote ID for cross-currency payouts (e.g. NGN wallet paying USD recipient)"
+          },
+          "sourceCurrency": {
+            "type": "string",
+            "example": "NGN",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "description": "Source wallet currency (required when quoteId is omitted)"
+          },
+          "payoutCurrency": {
+            "type": "string",
+            "example": "NGN",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "description": "Destination payout currency"
+          },
+          "amount": {
+            "type": "number",
+            "example": 25000,
+            "description": "Payout amount in major units for same-currency transfers (e.g. 25000 = ₦25,000.00)"
+          },
+          "beneficiaryId": {
+            "type": "string",
+            "example": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "description": "Optional saved beneficiary ID. Hydrates recipient bank details automatically."
+          },
+          "recipientName": {
+            "type": "string",
+            "example": "ADEWALE ADELEKE",
+            "description": "Full legal name of the recipient. In sandbox, names containing SETTLE auto-settle and names containing FAIL auto-fail and refund."
+          },
+          "recipientAddress": {
+            "type": "string",
+            "example": "100 Main St, New York, NY 10001, US",
+            "description": "Recipient street address (required for international wires)"
+          },
+          "narration": {
+            "type": "string",
+            "example": "Invoice #1042 Settlement",
+            "description": "Narration or payment reference shown to the beneficiary"
+          },
+          "rail": {
+            "type": "string",
+            "example": "NGN_NIP",
+            "enum": [
+              "NGN_NIP",
+              "USD_WIRE",
+              "USD_ACH",
+              "USD_SWIFT",
+              "EUR_SEPA",
+              "GBP_FPS",
+              "GBP_SWIFT"
+            ],
+            "description": "Explicit settlement rail override"
+          },
+          "bank": {
+            "type": "string",
+            "example": "Guaranty Trust Bank",
+            "description": "Destination bank name or code"
+          },
+          "bankCode": {
+            "type": "string",
+            "example": "058",
+            "description": "3 to 6 digit Nigerian bank code for NGN NIP payouts"
+          },
+          "accountNumber": {
+            "type": "string",
+            "example": "0123456789",
+            "description": "Recipient bank account number. In sandbox: 0000000001 settles immediately, 0000000002 fails & refunds immediately, 0000000003 stays PROCESSING."
+          },
+          "routing": {
+            "type": "string",
+            "example": "021000021",
+            "description": "9-digit US ABA routing number (USD ACH/Wire)"
+          },
+          "iban": {
+            "type": "string",
+            "example": "DE89370400440532013000",
+            "description": "International Bank Account Number (EUR SEPA)"
+          },
+          "bic": {
+            "type": "string",
+            "example": "COBADEFFXXX",
+            "description": "8 or 11 character SWIFT/BIC code (EUR SEPA / SWIFT)"
+          },
+          "sortCode": {
+            "type": "string",
+            "example": "040004",
+            "description": "6-digit UK sort code (GBP Faster Payments)"
+          }
+        },
+        "required": [
+          "recipientName"
+        ]
+      },
+      "PayoutRailDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea"
+          },
+          "rate": {
+            "type": "number",
+            "example": 1,
+            "description": "Applied FX rate (1 for same-currency)"
+          },
+          "transferFeeMinor": {
+            "type": "string",
+            "example": "0",
+            "description": "Transfer fee in integer minor units of the debit currency"
+          },
+          "totalDebitMinor": {
+            "type": "string",
+            "example": "2500000",
+            "description": "Total wallet debit in integer minor units of the debit currency"
+          },
+          "debitCurrency": {
+            "type": "object",
+            "example": "NGN",
+            "nullable": true
+          },
+          "beneficiaryId": {
+            "type": "object",
+            "nullable": true
+          },
+          "rail": {
+            "type": "object",
+            "example": "NGN_NIP",
+            "nullable": true
+          },
+          "provider": {
+            "type": "object",
+            "example": "tabs_sandbox",
+            "nullable": true
+          },
+          "recipientAddress": {
+            "type": "object",
+            "nullable": true
+          },
+          "bank": {
+            "type": "object",
+            "example": "058",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "object",
+            "example": "0123456789",
+            "nullable": true
+          },
+          "routing": {
+            "type": "object",
+            "nullable": true
+          },
+          "sortCode": {
+            "type": "object",
+            "nullable": true
+          },
+          "iban": {
+            "type": "object",
+            "nullable": true
+          },
+          "bic": {
+            "type": "object",
+            "nullable": true
+          },
+          "narration": {
+            "type": "object",
+            "example": "Invoice #1042 Settlement",
+            "nullable": true
+          },
+          "eta": {
+            "type": "object",
+            "example": "Instant",
+            "nullable": true
+          },
+          "railReference": {
+            "type": "object",
+            "example": "SBX-RAIL-1732964000000",
+            "nullable": true
+          }
+        },
+        "required": [
+          "rate",
+          "transferFeeMinor",
+          "totalDebitMinor"
+        ]
+      },
+      "PayoutDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2",
+            "description": "Transaction ID"
+          },
+          "payoutId": {
+            "type": "string",
+            "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea",
+            "description": "Payout record ID (can also be passed to /v1/payouts/:id and sandbox transition routes)"
+          },
+          "reference": {
+            "type": "object",
+            "example": "SBX-PO-AB12CD34",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "example": "PAYOUT"
+          },
+          "status": {
+            "type": "string",
+            "example": "PROCESSING",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED",
+              "REVERSED"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN"
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "2500000",
+            "description": "Destination payout amount in integer minor units"
+          },
+          "ngnAmountMinor": {
+            "type": "object",
+            "example": "2500000",
+            "nullable": true
+          },
+          "recipient": {
+            "type": "object",
+            "example": "ADEWALE ADELEKE",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:20:00.000Z"
+          },
+          "completedAt": {
+            "type": "object",
+            "example": "2026-11-30T10:20:05.000Z",
+            "nullable": true
+          },
+          "payout": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayoutRailDetailDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "currency",
+          "amountMinor",
+          "createdAt"
+        ]
+      },
+      "FxRatePairDto": {
+        "type": "object",
+        "properties": {
+          "buy": {
+            "type": "number",
+            "example": 1580,
+            "description": "Merchant sell rate (foreign currency to NGN)"
+          },
+          "sell": {
+            "type": "number",
+            "example": 1605,
+            "description": "Merchant buy rate (NGN to foreign currency)"
+          },
+          "fixedFee": {
+            "type": "number",
+            "example": 2500,
+            "description": "Fixed transfer rail fee in NGN major units"
+          }
+        },
+        "required": [
+          "buy",
+          "sell"
+        ]
+      },
+      "FxRatesResponseDto": {
+        "type": "object",
+        "properties": {
+          "USD": {
+            "$ref": "#/components/schemas/FxRatePairDto"
+          },
+          "GBP": {
+            "$ref": "#/components/schemas/FxRatePairDto"
+          },
+          "EUR": {
+            "$ref": "#/components/schemas/FxRatePairDto"
+          },
+          "AED": {
+            "$ref": "#/components/schemas/FxRatePairDto"
+          },
+          "CAD": {
+            "$ref": "#/components/schemas/FxRatePairDto"
+          }
+        }
+      },
+      "V1CreateQuoteDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "GBP",
+              "EUR"
+            ],
+            "example": "USD",
+            "description": "Target foreign currency to purchase with NGN"
+          },
+          "foreignAmount": {
+            "type": "number",
+            "example": 100,
+            "description": "Desired foreign currency payout amount in major units"
+          }
+        },
+        "required": [
+          "currency",
+          "foreignAmount"
+        ]
+      },
+      "FxQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "example": "b1e2d3c4-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "description": "Locked quote ID to pass into POST /v1/payouts"
+          },
+          "currency": {
+            "type": "string",
+            "example": "USD",
+            "enum": [
+              "USD",
+              "GBP",
+              "EUR"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "example": "NGN_TO_FOREIGN",
+            "enum": [
+              "NGN_TO_FOREIGN",
+              "FOREIGN_TO_NGN"
+            ]
+          },
+          "foreignAmountMinor": {
+            "type": "string",
+            "example": "10000",
+            "description": "Foreign currency amount in integer minor units (cents/pence)"
+          },
+          "rate": {
+            "type": "number",
+            "example": 1605,
+            "description": "Locked NGN per 1 foreign unit exchange rate"
+          },
+          "transferFeeMinor": {
+            "type": "string",
+            "example": "250000",
+            "description": "Transfer rail fee in integer minor units of the debit currency"
+          },
+          "ngnAmountMinor": {
+            "type": "string",
+            "example": "16050000",
+            "description": "NGN amount in integer minor units (kobo)"
+          },
+          "totalDebitMinor": {
+            "type": "string",
+            "example": "16300000",
+            "description": "Total debit from source wallet in integer minor units"
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": "2026-11-30T10:25:00.000Z",
+            "description": "UTC ISO timestamp when the locked quote expires"
+          }
+        },
+        "required": [
+          "quoteId",
+          "currency",
+          "direction",
+          "foreignAmountMinor",
+          "rate",
+          "transferFeeMinor",
+          "ngnAmountMinor",
+          "totalDebitMinor",
+          "expiresAt"
+        ]
+      },
+      "V1CreateForwardQuoteDto": {
+        "type": "object",
+        "properties": {
+          "sourceCurrency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "GBP",
+              "EUR"
+            ],
+            "example": "USD",
+            "description": "Source foreign wallet currency to debit"
+          },
+          "sourceDebitAmount": {
+            "type": "number",
+            "example": 1000,
+            "description": "Exact source currency amount to debit in major units"
+          }
+        },
+        "required": [
+          "sourceCurrency",
+          "sourceDebitAmount"
+        ]
+      },
+      "V1CreateInverseQuoteDto": {
+        "type": "object",
+        "properties": {
+          "sourceCurrency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "GBP",
+              "EUR"
+            ],
+            "example": "USD",
+            "description": "Source foreign wallet currency to debit"
+          },
+          "targetNgnAmount": {
+            "type": "number",
+            "example": 500000,
+            "description": "Exact destination NGN amount to deliver in major units"
+          }
+        },
+        "required": [
+          "sourceCurrency",
+          "targetNgnAmount"
+        ]
+      },
+      "BeneficiaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "NGN_BANK",
+              "GHS_BANK",
+              "GHS_MOBILE_MONEY",
+              "USD_WIRE",
+              "USD_ACH",
+              "USD_SWIFT",
+              "GBP_FPS",
+              "GBP_BACS",
+              "GBP_SWIFT",
+              "EUR_SEPA",
+              "CNY_UNIONPAY",
+              "CNY_ALIPAY"
+            ],
+            "example": "NGN_BANK"
+          },
+          "details": {
+            "type": "object",
+            "example": {
+              "bankCode": "058",
+              "bankName": "Guaranty Trust Bank",
+              "accountNumber": "0123456789",
+              "accountName": "ADEWALE ADELEKE"
+            }
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:10:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "details",
+          "createdAt"
+        ]
+      },
+      "V1CreateBeneficiaryDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NGN_BANK",
+              "GHS_BANK",
+              "GHS_MOBILE_MONEY",
+              "USD_WIRE",
+              "USD_ACH",
+              "USD_SWIFT",
+              "GBP_FPS",
+              "GBP_BACS",
+              "GBP_SWIFT",
+              "EUR_SEPA",
+              "CNY_UNIONPAY",
+              "CNY_ALIPAY"
+            ],
+            "example": "NGN_BANK",
+            "description": "Corridor rail type for the beneficiary"
+          },
+          "details": {
+            "type": "object",
+            "example": {
+              "bankCode": "058",
+              "accountNumber": "0123456789",
+              "accountName": "ADEWALE ADELEKE"
+            },
+            "description": "Corridor-specific bank and recipient details. Call GET /v1/beneficiaries/requirements for the full schema per corridor."
+          }
+        },
+        "required": [
+          "type",
+          "details"
+        ]
+      },
+      "SuccessMessageDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Operation completed"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "TransactionItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2"
+          },
+          "reference": {
+            "type": "object",
+            "example": "SBX-PO-AB12CD34",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "example": "PAYOUT",
+            "enum": [
+              "FUNDING",
+              "PAYOUT",
+              "ORDER",
+              "FX"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED",
+              "REVERSED"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN"
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "2500000",
+            "description": "Transaction amount in integer minor units"
+          },
+          "ngnAmountMinor": {
+            "type": "object",
+            "example": "2500000",
+            "nullable": true
+          },
+          "recipient": {
+            "type": "object",
+            "example": "ADEWALE ADELEKE",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "object",
+            "example": "2026-11-30T10:20:05.000Z",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:20:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "currency",
+          "amountMinor",
+          "createdAt"
+        ]
+      },
+      "PaginatedTransactionsDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionItemDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
+      "SandboxFaucetDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "default": "NGN",
+            "example": "NGN",
+            "description": "Sandbox wallet currency to credit"
+          },
+          "amount": {
+            "type": "number",
+            "example": 1000000,
+            "description": "Amount in major units to credit (defaults to 1,000,000 for NGN or 10,000 for USD/EUR/GBP)"
+          },
+          "reference": {
+            "type": "string",
+            "example": "TEST-SEED-001",
+            "description": "Optional custom reference for reconciliation testing"
+          }
+        }
+      },
+      "SandboxFaucetResponseDto": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "example": "test",
+            "enum": [
+              "test"
+            ]
+          },
+          "transactionId": {
+            "type": "string",
+            "example": "2f1a8c4e-9b7d-4e3f-8a1c-5d6e7f8a9b0c"
+          },
+          "reference": {
+            "type": "string",
+            "example": "SBX-FAUCET-1732964000000-A1B2C3"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ]
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "100000000",
+            "description": "Credited amount in integer minor units"
+          },
+          "newBalanceMinor": {
+            "type": "string",
+            "example": "100000000",
+            "description": "Updated sandbox wallet balance in integer minor units"
+          },
+          "createdAt": {
+            "type": "object",
+            "example": "2026-11-30T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "environment",
+          "transactionId",
+          "reference",
+          "currency",
+          "amountMinor",
+          "newBalanceMinor",
+          "createdAt"
+        ]
+      },
+      "SimulateCollectionDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NGN",
+              "USD",
+              "EUR",
+              "GBP"
+            ],
+            "default": "NGN",
+            "example": "NGN",
+            "description": "Virtual account currency to receive the simulated transfer"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000,
+            "description": "Simulated transfer amount in major units (e.g. 150000 = ₦150,000.00)"
+          },
+          "senderName": {
+            "type": "string",
+            "example": "OLUMIDE JOHNSON",
+            "description": "Simulated payer account name"
+          },
+          "senderBank": {
+            "type": "string",
+            "example": "Guaranty Trust Bank",
+            "description": "Simulated originating bank name"
+          },
+          "senderAccount": {
+            "type": "string",
+            "example": "0123456789",
+            "description": "Simulated originating account number"
+          },
+          "narration": {
+            "type": "string",
+            "example": "Order #9041 payment",
+            "description": "Simulated transfer narration"
+          },
+          "reference": {
+            "type": "string",
+            "example": "SIM-COL-9041",
+            "description": "Optional custom external reference"
+          },
+          "dispatchWebhook": {
+            "type": "boolean",
+            "default": true,
+            "example": true,
+            "description": "When true (default), dispatches a signed deposit.credited webhook to active test webhook endpoints"
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "SimulateCollectionResponseDto": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "example": "test",
+            "enum": [
+              "test"
+            ]
+          },
+          "collection": {
+            "$ref": "#/components/schemas/CollectionItemDto"
+          },
+          "virtualAccount": {
+            "$ref": "#/components/schemas/VirtualAccountDto"
+          },
+          "newBalanceMinor": {
+            "type": "string",
+            "example": "15000000",
+            "description": "Updated sandbox wallet balance in integer minor units"
+          },
+          "webhookDispatched": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether a signed deposit.credited webhook delivery was attempted for test endpoints"
+          }
+        },
+        "required": [
+          "environment",
+          "collection",
+          "virtualAccount",
+          "newBalanceMinor",
+          "webhookDispatched"
+        ]
+      },
+      "SandboxPayoutActionDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Destination bank rejected transfer",
+            "description": "Optional failure or reversal reason stored on the payout and sent in the webhook payload"
+          }
+        }
+      },
+      "SandboxResetResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "environment": {
+            "type": "string",
+            "example": "test",
+            "enum": [
+              "test"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Sandbox environment reset. All test balances and records cleared."
+          },
+          "wallets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletBalanceDto"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "environment",
+          "message",
+          "wallets"
+        ]
+      },
+      "WebhookEventEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "evt_9a4f2b1c38d74e6ab51f29d0"
+          },
+          "type": {
+            "type": "string",
+            "example": "deposit.credited",
+            "enum": [
+              "deposit.credited",
+              "payout.initiated",
+              "payout.completed",
+              "payout.failed",
+              "payout.reversed",
+              "endpoint.ping"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-11-30T10:15:00.000Z"
+          },
+          "environment": {
+            "type": "string",
+            "example": "test",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "description": "Event-specific payload object (see WebhookDepositCreditedDataDto / WebhookPayoutEventDataDto)"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "environment",
+          "data"
+        ]
+      },
+      "WebhookDepositCreditedDataDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SBX-COL-1732964000000-A1B2C3"
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00",
+            "description": "Formatted major-unit amount string"
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "15000000",
+            "description": "Integer minor-unit amount string"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN"
+          },
+          "type": {
+            "type": "string",
+            "example": "FIAT",
+            "enum": [
+              "FIAT",
+              "CRYPTO"
+            ]
+          },
+          "transactionId": {
+            "type": "string",
+            "example": "3f1b7e8a-9c2d-4e5f-8a1b-2c3d4e5f6a7b"
+          },
+          "completedAt": {
+            "type": "string",
+            "example": "2026-11-30T10:15:00.000Z"
+          },
+          "sender": {
+            "type": "object",
+            "example": {
+              "name": "OLUMIDE JOHNSON",
+              "bank": "Guaranty Trust Bank",
+              "account": "0123456789"
+            }
+          }
+        },
+        "required": [
+          "reference",
+          "amount",
+          "currency",
+          "type",
+          "transactionId",
+          "completedAt"
+        ]
+      },
+      "WebhookPayoutEventDataDto": {
+        "type": "object",
+        "properties": {
+          "payoutId": {
+            "type": "string",
+            "example": "8e16bf9c-6874-4ec5-bda2-1d54e48b81ea"
+          },
+          "transactionId": {
+            "type": "string",
+            "example": "7d9c0245-31ba-4f27-a0c3-fba4313f89e2"
+          },
+          "reference": {
+            "type": "string",
+            "example": "SBX-PO-AB12CD34"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN"
+          },
+          "amountMinor": {
+            "type": "string",
+            "example": "2500000",
+            "description": "Payout amount in integer minor units"
+          },
+          "status": {
+            "type": "string",
+            "example": "SUCCESS",
+            "enum": [
+              "PROCESSING",
+              "SUCCESS",
+              "FAILED",
+              "REVERSED"
+            ]
+          },
+          "recipient": {
+            "type": "string",
+            "example": "ADEWALE ADELEKE"
+          },
+          "completedAt": {
+            "type": "string",
+            "example": "2026-11-30T10:20:05.000Z"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Simulated destination bank rejection"
+          }
+        },
+        "required": [
+          "payoutId",
+          "transactionId",
+          "reference",
+          "currency",
+          "amountMinor",
+          "status"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    },
+    {
+      "XApiKeyAuth": []
+    }
+  ]
+}
