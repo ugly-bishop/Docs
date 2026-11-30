@@ -1,0 +1,40 @@
+---
+title: "API Reference Overview"
+sidebarTitle: "Overview"
+description: "Interactive OpenAPI 3.0 reference and Swagger UI for the Tabs Global Developer API."
+---
+
+The Tabs Developer API reference is generated directly from our OpenAPI 3.0 specification so endpoint schemas, fields, and error codes stay in sync with the live API.
+
+## Base URL
+
+```text
+https://api.tabsglobal.co
+```
+
+Every endpoint under `/v1/*` automatically routes to **Sandbox** when authenticated with `sk_test_...` and to **Production** when authenticated with `sk_live_...`.
+
+## Swagger UI & OpenAPI specification
+
+<CardGroup cols={2}>
+  <Card title="Interactive Swagger UI" icon="terminal" href="https://api.tabsglobal.co/docs/v1">
+    Authorize with a test key (`sk_test_...`) and execute requests live in Swagger UI.
+  </Card>
+  <Card title="Download OpenAPI 3.0 JSON" icon="file-code" href="https://api.tabsglobal.co/docs/v1-json">
+    Import `openapi-v1.json` directly into Postman, Insomnia, or your OpenAPI SDK generator.
+  </Card>
+</CardGroup>
+
+## Authentication
+
+Pass your secret key using either header in the **Try It** playground or from your backend:
+
+```http
+Authorization: Bearer sk_test_your_secret_key
+# or
+X-API-Key: sk_test_your_secret_key
+```
+
+## Financial precision
+
+All monetary ledger balances and transaction amounts returned by the API use **integer minor units** represented as strings (for example, `"2500000"` represents `25,000.00 NGN` in kobo, and `"10000"` represents `100.00 USD` in cents). Request inputs for major-unit fields (such as `amount` on `POST /v1/payouts` and `POST /v1/sandbox/collections/simulate`) are converted safely to integer minor units server-side without floating-point drift.

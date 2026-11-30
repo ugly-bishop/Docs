@@ -95,17 +95,19 @@ When an incoming transfer settles, Tabs credits your balance and dispatches a `d
 
 ```json
 {
-  "id": "evt_8f1e2d3c-4b5a-6978-0123-456789abcdef",
+  "id": "evt_8f1e2d3c4b5a697801234567",
   "type": "deposit.credited",
-  "createdAt": "2026-09-21T02:45:00.000Z",
+  "createdAt": "2026-11-30T10:45:00.000Z",
+  "environment": "live",
   "data": {
-    "depositId": "dep_crypto_0018273645",
-    "currency": "USDT",
+    "reference": "0x9b1d4a8e...",
     "amount": "5000.00",
+    "currency": "USD",
+    "type": "CRYPTO",
     "network": "TRON",
-    "txHash": "9b1d...4a8e",
-    "senderAddress": "TYL...2k9",
-    "creditedAt": "2026-09-21T02:44:58.000Z"
+    "address": "TLyqzVGLV1nmKBWcDqGzBfZpTXWp4Dk9gM",
+    "transactionId": "8f7e6d5c-4b3a-4109-8765-43210fedcba9",
+    "completedAt": "2026-11-30T10:44:58.000Z"
   }
 }
 ```

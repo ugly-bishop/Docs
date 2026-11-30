@@ -9,76 +9,114 @@
   },
   "favicon": "/favicon.svg",
   "navigation": {
-    "groups": [
+    "tabs": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart",
-          "development/authentication",
-          "development/idempotency",
-          "development/errors"
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "index",
+              "quickstart",
+              "development/sandbox",
+              "development/authentication",
+              "development/idempotency",
+              "development/errors"
+            ]
+          },
+          {
+            "group": "Collections & Accounts",
+            "pages": [
+              "collections/supported-currencies",
+              "collections/virtual-accounts",
+              "collections/crypto-deposits"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "webhooks/overview",
+              "webhooks/signatures",
+              "webhooks/events",
+              "webhooks/retries"
+            ]
+          }
         ]
       },
       {
-        "group": "Collections & Accounts",
-        "pages": [
-          "collections/supported-currencies",
-          "collections/virtual-accounts",
-          "collections/crypto-deposits"
-        ]
-      },
-      {
-        "group": "Webhooks",
-        "pages": [
-          "webhooks/overview",
-          "webhooks/signatures",
-          "webhooks/events",
-          "webhooks/retries"
-        ]
-      },
-      {
-        "group": "Wallets API",
-        "pages": [
-          "api-reference/wallets/list",
-          "api-reference/wallets/get",
-          "api-reference/wallets/virtual-account",
-          "api-reference/wallets/crypto-address"
-        ]
-      },
-      {
-        "group": "Payouts API",
-        "pages": [
-          "api-reference/payouts/banks",
-          "api-reference/payouts/name-enquiry",
-          "api-reference/payouts/create",
-          "api-reference/payouts/list",
-          "api-reference/payouts/get"
-        ]
-      },
-      {
-        "group": "Foreign Exchange (FX) API",
-        "pages": [
-          "api-reference/fx/rates",
-          "api-reference/fx/quotes",
-          "api-reference/fx/forward-quote",
-          "api-reference/fx/inverse-quote"
-        ]
-      },
-      {
-        "group": "Beneficiaries API",
-        "pages": [
-          "api-reference/beneficiaries/requirements",
-          "api-reference/beneficiaries/list",
-          "api-reference/beneficiaries/create",
-          "api-reference/beneficiaries/delete"
-        ]
-      },
-      {
-        "group": "Transactions API",
-        "pages": [
-          "api-reference/transactions/list",
-          "api-reference/transactions/get"
+        "tab": "API Reference",
+        "openapi": "/openapi/v1.json",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Wallets",
+            "pages": [
+              "GET /v1/wallets",
+              "GET /v1/wallets/{currency}",
+              "GET /v1/wallets/virtual-account",
+              "POST /v1/wallets/crypto-address"
+            ]
+          },
+          {
+            "group": "Collections",
+            "pages": [
+              "GET /v1/collections/accounts",
+              "POST /v1/collections/accounts",
+              "GET /v1/collections",
+              "GET /v1/collections/{idOrReference}"
+            ]
+          },
+          {
+            "group": "Payouts",
+            "pages": [
+              "GET /v1/payouts/banks",
+              "POST /v1/payouts/name-enquiry",
+              "POST /v1/payouts",
+              "GET /v1/payouts",
+              "GET /v1/payouts/{id}"
+            ]
+          },
+          {
+            "group": "Foreign Exchange (FX)",
+            "pages": [
+              "GET /v1/fx/rates",
+              "POST /v1/fx/quotes",
+              "POST /v1/fx/quotes/forward",
+              "POST /v1/fx/quotes/inverse"
+            ]
+          },
+          {
+            "group": "Beneficiaries",
+            "pages": [
+              "GET /v1/beneficiaries/requirements",
+              "GET /v1/beneficiaries",
+              "POST /v1/beneficiaries",
+              "DELETE /v1/beneficiaries/{id}"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "GET /v1/transactions",
+              "GET /v1/transactions/{idOrReference}"
+            ]
+          },
+          {
+            "group": "Sandbox Simulation",
+            "pages": [
+              "POST /v1/sandbox/faucet",
+              "POST /v1/sandbox/collections/simulate",
+              "POST /v1/sandbox/payouts/{id}/settle",
+              "POST /v1/sandbox/payouts/{id}/fail",
+              "POST /v1/sandbox/payouts/{id}/reverse",
+              "POST /v1/sandbox/reset"
+            ]
+          }
         ]
       }
     ]
@@ -89,6 +127,10 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "Swagger UI",
+        "href": "https://api.tabsglobal.co/docs/v1"
+      },
       {
         "label": "Support",
         "href": "mailto:support@tabsglobal.co"

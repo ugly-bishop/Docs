@@ -1,65 +1,65 @@
 ---
 title: "Tabs Developer Documentation"
 sidebarTitle: "Introduction"
-description: "Build global money movement, multi-currency collections, instant bank transfers, and real-time webhook automation with the Tabs Developer Platform."
+description: "Build global money movement, multi-currency fiat collections, instant bank transfers, and real-time webhook automation with the Tabs Developer Platform."
 ---
 
-Tabs Connect is a bank-grade money movement platform for global businesses. Issue named collection accounts, manage multi-currency balances, execute instant bank transfers and international payouts, swap currencies with guaranteed FX rates, and listen to real-time events via cryptographically signed webhooks.
+Tabs Connect is a bank-grade money movement platform for global businesses. Issue dedicated fiat collection accounts, manage multi-currency balances, execute instant domestic and international payouts, lock guaranteed FX rates, test end-to-end in an isolated sandbox, and listen to real-time events via HMAC-signed webhooks.
 
 ## Core capabilities
 
 <CardGroup cols={2}>
-  <Card title="Multi-currency wallets" icon="wallet" href="/api-reference/wallets/list">
-    Manage real-time balances across 10+ fiat currencies and USD stablecoins (USDT, USDC).
+  <Card title="Developer sandbox" icon="flask" href="/development/sandbox">
+    Simulate inbound collections, test payout settlement and failure flows, and trigger signed test webhooks with `sk_test_...` keys.
   </Card>
 
-  <Card title="Dedicated virtual accounts" icon="building-columns" href="/collections/virtual-accounts">
-    Issue dedicated Nigerian virtual accounts to collect funds locally via NIP bank transfers.
+  <Card title="Fiat collections & virtual accounts" icon="building-columns" href="/collections/virtual-accounts">
+    Provision dedicated virtual bank accounts in NGN, USD, EUR, and GBP to collect funds locally and internationally.
   </Card>
 
-  <Card title="Global payouts & transfers" icon="paper-plane" href="/api-reference/payouts/create">
-    Initiate instant commercial bank transfers, verify account names, and disburse international wires.
+  <Card title="Global payouts & transfers" icon="paper-plane" href="/api-reference/introduction">
+    Verify account names, initiate idempotent bank transfers, and disburse international wires across supported corridors.
   </Card>
 
-  <Card title="Guaranteed FX rates" icon="arrow-right-arrow-left" href="/api-reference/fx/quotes">
-    Stream real-time exchange rates and lock in institutional quotes with guaranteed execution windows.
+  <Card title="Guaranteed FX quotes" icon="arrow-right-arrow-left" href="/api-reference/introduction">
+    Stream live exchange rates and lock guaranteed, forward, and inverse FX quotes for cross-currency payouts.
   </Card>
 
   <Card title="Idempotent & safe" icon="shield-check" href="/development/idempotency">
-    Safeguard financial mutations with bank-grade idempotency keys to eliminate double-charges.
+    Safeguard financial mutations with environment-scoped idempotency keys to eliminate duplicate transfers.
   </Card>
 
   <Card title="Signed webhooks" icon="bell" href="/webhooks/overview">
-    Receive real-time notifications for deposits and payout settlements with HMAC SHA-256 signatures.
+    Receive real-time notifications for collections and payout lifecycle events with HMAC SHA-256 signatures.
   </Card>
 </CardGroup>
 
 ## Getting started
 
-Follow our structured guides to integrate Tabs into your tech stack:
+Follow our guides to integrate and test Tabs before switching to live keys:
 
 <Steps>
-  <Step title="Follow the 5-minute quickstart">
-    Set up your merchant API key and make your first authenticated API request.
+  <Step title="Run the 5-minute sandbox quickstart">
+    Generate a `sk_test_...` key, simulate an inbound collection, and execute your first test payout.
     <br />
     [Read the quickstart guide](/quickstart)
   </Step>
 
-  <Step title="Configure authentication & scopes">
-    Learn how to pass bearer tokens, manage live and test environments, and restrict key scopes.
+  <Step title="Explore the Developer Sandbox">
+    Use magic test accounts, simulation APIs, and the dashboard sandbox panel to test every edge case.
     <br />
-    [Explore authentication](/development/authentication)
+    [Read the sandbox guide](/development/sandbox)
   </Step>
 
-  <Step title="Listen to real-time webhooks">
-    Register an HTTPS endpoint in your merchant dashboard and verify incoming HMAC signatures.
+  <Step title="Listen to signed webhooks">
+    Register a `test` HTTPS endpoint in your merchant dashboard and verify incoming `Tabs-Signature` headers.
     <br />
     [Set up webhooks](/webhooks/overview)
   </Step>
 
-  <Step title="Integrate API endpoints">
-    Explore interactive API documentation and code samples in cURL, Node.js, and Python.
+  <Step title="Browse the OpenAPI reference & Swagger UI">
+    Test every endpoint interactively in the OpenAPI-powered API Reference or live [Swagger UI](https://api.tabsglobal.co/docs/v1).
     <br />
-    [Browse API reference](/api-reference/wallets/list)
+    [Open API reference](/api-reference/introduction)
   </Step>
 </Steps>

@@ -1,0 +1,117 @@
+---
+title: "Developer Sandbox"
+sidebarTitle: "Sandbox"
+description: "Test fiat collections, payouts, FX quotes, and signed webhooks end-to-end with isolated test keys."
+---
+
+The Tabs Developer Sandbox lets you build and test your entire collections and payouts integration before going live. Sandbox uses the exact same `/v1/*` endpoints, request schemas, double-entry ledger math, and HMAC webhook signatures as production.
+
+## How environment isolation works
+
+Your API key prefix determines the execution environment on every request.
+
+| API key prefix | Environment | Data store | KYC approval required |
+| --- | --- | --- | --- |
+| `sk_test_...` | Sandbox (`test`) | Isolated sandbox wallets, virtual accounts, ledger, payouts, quotes, and beneficiaries | No. Works immediately after signup |
+| `sk_live_...` | Production (`live`) | Live merchant wallets, virtual accounts, ledger, and partner rails | Yes, required for live write operations |
+
+<Note>
+  Requests signed with `sk_test_...` never read or modify production balances, live transactions, or financial reports. Idempotency keys are also scoped separately per environment.
+</Note>
+
+---
+
+## Testing collections in sandbox
+
+### 1. Provision fiat collection accounts
+
+Provision dedicated sandbox virtual accounts in `NGN`, `USD`, `EUR`, or `GBP` without external KYB dependencies.
+
+```bash cURL
+curl -X POST "https://api.tabsglobal.co/v1/collections/accounts" \
+  -H "Authorization: Bearer sk_test_your_secret_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "currency": "NGN" }'
+```
+
+### 2. Simulate an inbound fiat transfer
+
+Call `POST /v1/sandbox/collections/simulate` (or use **Developers > Sandbox** in the merchant portal) to simulate a customer transfer into your virtual account. Tabs credits your sandbox wallet via balanced double-entry ledger postings, records a `FUNDING` transaction, and dispatches a signed `deposit.credited` webhook to your active `test` webhook endpoints.
+
+```bash cURL
+curl -X POST "https://api.tabsglobal.co/v1/sandbox/collections/simulate" \
+  -H "Authorization: Bearer sk_test_your_secret_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "currency": "NGN",
+    "amount": 150000,
+    "senderName": "OLUMIDE JOHNSON",
+    "senderBank": "Guaranty Trust Bank",
+    "narration": "Order #9041 payment",
+    "dispatchWebhook": true
+  }'
+```
+
+### 3. Quick balance top-up (Faucet)
+
+If you just want test liquidity for payouts without firing collection webhooks, use the faucet endpoint.
+
+```bash cURL
+curl -X POST "https://api.tabsglobal.co/v1/sandbox/faucet" \
+  -H "Authorization: Bearer sk_test_your_secret_key" \
+  -H "Content-Type: application/json" \
+  -d '{ "currency": "NGN", "amount": 1000000 }'
+```
+
+---
+
+## Testing payouts with magic test accounts
+
+When calling `POST /v1/payouts` or `POST /v1/payouts/name-enquiry` with a `sk_test_...` key, specific 10-digit NUBAN account numbers trigger deterministic outcomes.
+
+| Account number | Name enquiry result | Payout behavior | Webhooks dispatched (`test`) |
+| --- | --- | --- | --- |
+| `0000000001` | `SANDBOX INSTANT SETTLE` | Settles immediately to `SUCCESS` | `payout.initiated`, `payout.completed` |
+| `0000000002` | `SANDBOX FAILURE ACCOUNT` | Fails immediately to `FAILED` and credits a balanced wallet refund | `payout.initiated`, `payout.failed` |
+| `0000000003` | `SANDBOX PENDING REVIEW` | Remains `PROCESSING` until you drive a transition | `payout.initiated` |
+| `0000000000` | Returns `404 Not Found` | Useful for testing invalid account error paths | None |
+
+You can also trigger instant settlement or failure on non-NUBAN corridors (`USD`, `EUR`, `GBP`) by including `SETTLE` or `FAIL` in `recipientName`.
+
+---
+
+## Driving async payout transitions
+
+For payouts held in `PROCESSING` (such as `0000000003` or any standard account number), drive lifecycle transitions manually via the Sandbox Simulation API or the **Developers > Sandbox** tab in the dashboard.
+
+- **Settle**: `POST /v1/sandbox/payouts/{id}/settle` transitions `PROCESSING` to `SUCCESS` and dispatches `payout.completed`.
+- **Fail and refund**: `POST /v1/sandbox/payouts/{id}/fail` transitions `PROCESSING` to `FAILED`, refunds the debited amount back to your sandbox wallet, and dispatches `payout.failed`.
+- **Reverse**: `POST /v1/sandbox/payouts/{id}/reverse` transitions `SUCCESS` to `REVERSED`, refunds the debited amount back to your sandbox wallet, and dispatches `payout.reversed`.
+
+```bash cURL
+curl -X POST "https://api.tabsglobal.co/v1/sandbox/payouts/SBX-PO-AB12CD34/settle" \
+  -H "Authorization: Bearer sk_test_your_secret_key"
+```
+
+<Warning>
+  All `/v1/sandbox/*` routes reject `sk_live_...` keys with `403 Forbidden`.
+</Warning>
+
+---
+
+## Testing webhooks locally
+
+1. Register a webhook endpoint in **Developers > Webhooks** with environment set to **Test**.
+2. Point it to a public HTTPS URL (use a tunnel such as `ngrok` or `cloudflared` for local development, or `webhook.site` for inspection). Tabs enforces strict SSRF protection and blocks `localhost` and private IP addresses in both environments.
+3. Verify the `Tabs-Signature` header with your endpoint's `whsec_...` secret and confirm `payload.environment === "test"`.
+
+---
+
+## Resetting your sandbox
+
+Call `POST /v1/sandbox/reset` (or click **Reset sandbox** in the dashboard) at any time to wipe all sandbox wallets, virtual accounts, collections, payouts, FX quotes, and saved test beneficiaries and start fresh with zero-balance `NGN` and `USD` test wallets.
+
+```bash cURL
+curl -X POST "https://api.tabsglobal.co/v1/sandbox/reset" \
+  -H "Authorization: Bearer sk_test_your_secret_key"
+```
